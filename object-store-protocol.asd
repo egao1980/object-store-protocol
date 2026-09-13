@@ -1,0 +1,23 @@
+(defsystem "object-store-protocol"
+  :version "0.1.0"
+  :description "CLOS object-store protocol for cl-stack (S3-shaped GFs + in-memory store)"
+  :author "egao1980"
+  :license "MIT"
+  :serial t
+  :pathname "src"
+  :components ((:file "package")
+               (:file "conditions")
+               (:file "protocol")
+               (:file "memory"))
+  :in-order-to ((test-op (test-op "object-store-protocol/tests"))))
+
+(defsystem "object-store-protocol/tests"
+  :depends-on ("object-store-protocol" "rove")
+  :pathname "tests"
+  :serial t
+  :components ((:file "package")
+               (:file "protocol-test")
+               (:file "restarts-test"))
+  :perform (test-op (o c)
+             (unless (symbol-call :rove :run c)
+               (error "tests failed for ~A" (component-name c)))))
