@@ -45,12 +45,14 @@
                  :truncated-p truncated-p))
 
 (defun coerce-object-octets (data)
-  "DATA is an octet vector, string (UTF-8/ASCII), or binary/character stream."
+  "DATA is an octet vector, string, or binary/character stream.
+   Strings and character streams are encoded as UTF-8."
   (etypecase data
     ((vector (unsigned-byte 8))
      (coerce data '(simple-array (unsigned-byte 8) (*))))
     (string
-     (map '(simple-array (unsigned-byte 8) (*)) #'char-code data))
+     (coerce (encoding-protocol:encode data :encoding :utf-8)
+             '(simple-array (unsigned-byte 8) (*))))
     (stream
      (if (subtypep (stream-element-type data) 'character)
          (coerce-object-octets (with-output-to-string (o)
