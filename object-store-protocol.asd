@@ -1,8 +1,9 @@
 (defsystem "object-store-protocol"
-  :version "0.1.0"
+  :version "0.1.1"
   :description "CLOS object-store protocol for cl-stack (S3-shaped GFs + in-memory store)"
   :author "egao1980"
   :license "MIT"
+  :depends-on ("encoding-protocol")
   :serial t
   :pathname "src"
   :components ((:file "package")

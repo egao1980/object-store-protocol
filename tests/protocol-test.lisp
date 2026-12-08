@@ -78,3 +78,14 @@
     (object-store-protocol:put-object s "k" "a")
     (ok (signals (object-store-protocol:put-object s "k" "b" :if-none-match t)
                  'object-store-protocol:object-precondition-failed))))
+
+(deftest string-octets-are-utf-8
+  (ok (equalp #(195 169) (object-store-protocol:coerce-object-octets "é")))
+  (ok (equalp #(208 182) (object-store-protocol:coerce-object-octets "ж")))
+  (ok (equalp #(104 105) (object-store-protocol:coerce-object-octets "hi")))
+  (with-input-from-string (in "é")
+    (ok (equalp #(195 169) (object-store-protocol:coerce-object-octets in))))
+  (let ((s (%store)))
+    (let ((stat (object-store-protocol:put-object s "u" "жé")))
+      (ok (= 4 (object-store-protocol:object-stat-size stat))))
+    (ok (equalp #(208 182 195 169) (object-store-protocol:get-object s "u")))))
