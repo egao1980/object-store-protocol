@@ -79,6 +79,22 @@
     (ok (signals (object-store-protocol:put-object s "k" "b" :if-none-match t)
                  'object-store-protocol:object-precondition-failed))))
 
+(deftest etag-follows-content
+  "#3: equal-length bodies get different etags; a stale :if-match signals."
+  (let* ((s (object-store-protocol:make-in-memory-object-store))
+         (e1 (object-store-protocol:object-stat-etag
+              (object-store-protocol:put-object s "k" "aaaa")))
+         (e2 (object-store-protocol:object-stat-etag
+              (object-store-protocol:put-object s "k" "bbbb"))))
+    (ok (string/= e1 e2))
+    (ok (string= "\"74b87337454200d4d33f80c4663dc5e5\"" e1) "S3 shape: quoted MD5 hex")
+    (ok (signals (object-store-protocol:put-object s "k" "cccc" :if-match e1)
+                 'object-store-protocol:object-precondition-failed))
+    (ok (object-store-protocol:put-object s "k" "cccc" :if-match e2))
+    (ok (string= e1 (object-store-protocol:object-stat-etag
+                     (object-store-protocol:put-object s "j" "aaaa")))
+        "same body, same etag")))
+
 (deftest string-octets-are-utf-8
   (ok (equalp #(195 169) (object-store-protocol:coerce-object-octets "é")))
   (ok (equalp #(208 182) (object-store-protocol:coerce-object-octets "ж")))
