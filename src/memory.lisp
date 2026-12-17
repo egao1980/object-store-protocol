@@ -9,7 +9,12 @@
    (metadata :initarg :metadata :accessor stored-object-metadata :initform nil)))
 
 (defun %etag-for (bytes)
-  (format nil "\"~x-~d\"" (sxhash bytes) (length bytes)))
+  "S3-shaped etag: quoted lowercase MD5 hex of the content. Built-in MD5
+   (no backend): a checksum, not security."
+  (format nil "\"~(~a~)\""
+          (encoding-protocol:encode
+           (crypto-protocol:digest bytes :algorithm :md5 :backend nil)
+           :encoding :base16)))
 
 (defun %stat-of (key obj)
   (make-object-stat :key key
