@@ -59,14 +59,7 @@
                                  (loop for c = (read-char data nil nil)
                                        while c
                                        do (write-char c o))))
-         (let ((out (make-array 0 :element-type '(unsigned-byte 8)
-                                :adjustable t :fill-pointer 0))
-               (buf (make-array 4096 :element-type '(unsigned-byte 8))))
-           (loop for n = (read-sequence buf data)
-                 while (plusp n)
-                 do (loop for i below n
-                          do (vector-push-extend (aref buf i) out)))
-           (coerce out '(simple-array (unsigned-byte 8) (*))))))))
+         (buffer-protocol:read-stream-octets data)))))
 
 (defun %wrap-io-input (underlying)
   "Soft-use io-protocol: wrap UNDERLYING as a binary object-input-stream."

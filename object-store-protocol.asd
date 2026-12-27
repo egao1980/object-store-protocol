@@ -1,9 +1,10 @@
 (defsystem "object-store-protocol"
-  :version "0.1.2"
+  :version "0.1.3"
   :description "CLOS object-store protocol for cl-stack (S3-shaped GFs + in-memory store)"
   :author "Nikolai Matiushev"
   :license "MIT"
   :depends-on ("encoding-protocol"
+               (:version "buffer-protocol" "0.6.0")
                ;; Built-in MD5 for etags.
                (:version "crypto-protocol" "0.10.0"))
   :serial t
