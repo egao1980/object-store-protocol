@@ -105,3 +105,13 @@
     (let ((stat (object-store-protocol:put-object s "u" "жé")))
       (ok (= 4 (object-store-protocol:object-stat-size stat))))
     (ok (equalp #(208 182 195 169) (object-store-protocol:get-object s "u")))))
+
+;;; #7: a binary stream longer than one read.
+(deftest stream-octets
+  (dolist (size '(0 3 4096 70000))
+    (let ((octets (make-array size :element-type '(unsigned-byte 8))))
+      (dotimes (i size) (setf (aref octets i) (mod i 251)))
+      (buffer-protocol:with-input-from-octets (in octets)
+        (let ((read (object-store-protocol:coerce-object-octets in)))
+          (ok (equalp octets read) (format nil "~D octets" size))
+          (ok (typep read '(simple-array (unsigned-byte 8) (*)))))))))
